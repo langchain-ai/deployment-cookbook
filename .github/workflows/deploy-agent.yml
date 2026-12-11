@@ -10,11 +10,6 @@ on:
         default: js-langsmith
         options:
           - js-langsmith
-          - js-cloudflare
-          - js-sveltekit
-          - js-deno
-          - js-next
-          - js-nuxt
 
 permissions:
   contents: read
@@ -26,8 +21,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # Scope secrets/vars per platform. Define a GitHub Environment named after
-    # each project (js-cloudflare, js-next, …) and put its deploy credentials there.
+    # Define a GitHub Environment named after the project (js-langsmith) and put
+    # its deploy credentials there.
     environment: ${{ inputs.project }}
     defaults:
       run:
@@ -45,46 +40,12 @@ jobs:
           cache: pnpm
           cache-dependency-path: "**/pnpm-lock.yaml"
 
-      - name: Setup Deno
-        if: inputs.project == 'js-deno'
-        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
-        with:
-          deno-version: v2.x
-
       - name: Install dependencies
-        if: inputs.project != 'js-deno'
         run: pnpm install --frozen-lockfile
 
-      # --- platform-specific deploy ---
-
       - name: Deploy to LangSmith (LangGraph Agent Server)
-        if: inputs.project == 'js-langsmith'
         run: pnpm exec langgraphjs deploy --no-wait
         env:
           LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
           LANGSMITH_DEPLOYMENT_NAME: ${{ vars.LANGSMITH_DEPLOYMENT_NAME }}
           LANGSMITH_TENANT_ID: ${{ vars.LANGSMITH_TENANT_ID }}
-
-      - name: Deploy to Cloudflare Workers
-        if: inputs.project == 'js-cloudflare' || inputs.project == 'js-sveltekit'
-        run: pnpm run deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-      - name: Deploy to Deno Deploy
-        if: inputs.project == 'js-deno'
-        run: deno task deploy
-        env:
-          DENO_DEPLOY_TOKEN: ${{ secrets.DENO_DEPLOY_TOKEN }}
-
-      - name: Deploy to Vercel
-        if: inputs.project == 'js-next' || inputs.project == 'js-nuxt'
-        run: |
-          pnpm dlx vercel@latest pull --yes --environment=production --token "$VERCEL_TOKEN"
-          pnpm dlx vercel@latest build --prod --token "$VERCEL_TOKEN"
-          pnpm dlx vercel@latest deploy --prebuilt --prod --token "$VERCEL_TOKEN"
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
