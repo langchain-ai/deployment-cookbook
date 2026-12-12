@@ -217,9 +217,11 @@ The frontend uses:
 
 - `client.threads.search()` for the thread sidebar.
 - `client.threads.create()` and `client.threads.delete()` for conversation management.
-- `StreamProvider` with `assistantId: "agent"` for streaming chat.
+- `StreamProvider` from `@langchain/react` 2.0 with `assistantId: "agent"` for streaming chat. Each message starts a run on the thread and streams it over the Agent Server runs API. Reopening a thread restores its messages and subagent cards from the server.
+- `stream.subagents` for the subagent cards. It holds one snapshot per `task` tool call, with the subagent's name, task input and status.
+- `useMessages(stream, snapshot)` for the per-subagent chat view. It is scoped to one subagent, so the view streams that subagent's tokens and tool calls separately from the main conversation.
 
-See the [Agent Server API reference](https://docs.langchain.com/langsmith/server-api-ref) for the underlying thread and streaming APIs.
+See the [Agent Server API reference](https://docs.langchain.com/langsmith/server-api-ref) for the underlying thread and run APIs.
 
 ### Local commands
 

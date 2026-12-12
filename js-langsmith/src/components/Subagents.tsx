@@ -3,8 +3,11 @@
 import { useMemo } from "react";
 
 import type { BaseMessage } from "@langchain/core/messages";
-import type { SubagentDiscoverySnapshot } from "@langchain/langgraph-sdk/stream";
-import { useMessages, useStreamContext } from "@langchain/react";
+import {
+  type SubagentDiscoverySnapshot,
+  useMessages,
+  useStreamContext,
+} from "@langchain/react";
 
 import type { Agent } from "@/lib/agent-type";
 import { MessageThread } from "./MessageThread";
@@ -26,6 +29,7 @@ export type SubagentCard = {
 function statusLabel(status: SubagentStatus) {
   if (status === "running") return "Running";
   if (status === "complete") return "Complete";
+  if (status === "incomplete") return "Incomplete";
   return "Error";
 }
 
