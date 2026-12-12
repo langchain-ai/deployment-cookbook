@@ -1,9 +1,0 @@
-allowBuilds:
-  '@parcel/watcher': true
-  esbuild: true
-minimumReleaseAgeExclude:
-  - '@langchain/*'
-  - langchain
-  - deepagents
-overrides:
-  '@nuxt/devtools': 3.3.1

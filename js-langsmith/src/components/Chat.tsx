@@ -37,9 +37,8 @@ export function Chat({
     node.style.height = `${Math.min(node.scrollHeight, 200)}px`;
   }
 
-  const subagents = [...stream.subagents.values()];
   const openSubagent = openSubagentId
-    ? subagents.find((snapshot) => snapshot.id === openSubagentId)
+    ? stream.subagents.get(openSubagentId)
     : undefined;
 
   function handleSubmit() {

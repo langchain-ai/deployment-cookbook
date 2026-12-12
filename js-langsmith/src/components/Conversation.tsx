@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 
-import type { SubagentDiscoverySnapshot } from "@langchain/langgraph-sdk/stream";
 import { useStreamContext } from "@langchain/react";
 
 import type { Agent } from "@/lib/agent-type";
@@ -32,14 +31,6 @@ export function Conversation({
     [stream.messages]
   );
 
-  const subagentsById = useMemo(() => {
-    const map = new Map<string, SubagentDiscoverySnapshot>();
-    for (const snapshot of stream.subagents.values()) {
-      map.set(snapshot.id, snapshot);
-    }
-    return map;
-  }, [stream.subagents]);
-
   const showTypingIndicator = shouldShowTypingIndicator(
     messages,
     stream.isLoading
@@ -59,7 +50,9 @@ export function Conversation({
         messages={messages}
         taskRenderer={(tasks) => {
           const cards: SubagentCard[] = tasks.map((call, index) => {
-            const snapshot = call.id ? subagentsById.get(call.id) : undefined;
+            const snapshot = call.id
+              ? stream.subagents.get(call.id)
+              : undefined;
             const args = (call.args ?? {}) as Record<string, unknown>;
             return {
               id: call.id ?? `task-${index}`,
@@ -81,8 +74,8 @@ export function Conversation({
 
       {messages.length === 0 && !stream.isLoading && stream.error ? (
         <div className="error">
-          Could not reach the agent API. Make sure the Deno server is running and
-          <code>OPENAI_API_KEY</code> is set, then try again.
+          Could not reach the agent API. Make sure the agent server is running
+          and <code>OPENAI_API_KEY</code> is set, then try again.
         </div>
       ) : null}
     </>

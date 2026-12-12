@@ -393,6 +393,11 @@ code {
   color: var(--text-primary);
 }
 
+.status-incomplete {
+  background: color-mix(in srgb, var(--text-secondary) 18%, transparent);
+  color: var(--text-primary);
+}
+
 .subagent-prompt {
   display: grid;
   gap: 6px;
